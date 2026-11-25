@@ -13,8 +13,8 @@
     "lint": "eslint",
     "typecheck": "tsc --noEmit",
     "datos": "node scripts/extraer-posts.mjs && node scripts/extraer-paginas.mjs && node scripts/dimensiones.mjs --ts",
-    "deploy:test": ".\\DeployTest.bat",
-    "deploy:prod": ".\\DeployProd.bat",
+    "deploy:test": "cmd //c \".\\DeployTest.bat\"",
+    "deploy:prod": "cmd //c \".\\DeployProd.bat\"",
     "deploy:test:mac": "scripts/deploy.sh test",
     "deploy:prod:mac": "scripts/deploy.sh prod"
   },
