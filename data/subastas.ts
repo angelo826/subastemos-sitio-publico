@@ -29,7 +29,24 @@ export interface Subasta {
 }
 
 export const SUBASTAS: Subasta[] = [
-  // Pedidas por el cliente el 11-nov-2026. Sin hora confirmada.
+  // Pedida por el cliente el 25-nov-2026. Sin hora confirmada.
+  {
+    id: "subasta-vw-2026-11-27",
+    titulo: "Subasta VW 27 noviembre",
+    fecha: "27 noviembre 2026",
+    fechaIso: "2026-11-27",
+    sedes: [],
+    imagen: "/uploads/hero-image@3x.webp",
+    acciones: [
+      {
+        label: "Participar",
+        href: "https://subastas.subastemos.mx/Subasta-VW-27-de-noviembre_as120266",
+        externo: true,
+      },
+    ],
+    estado: "proxima",
+  },
+  // Pedidas por el cliente el 11-nov-2026.
   {
     id: "subasta-vw-2026-11-18",
     titulo: "Subasta VW 18 noviembre",
@@ -37,14 +54,8 @@ export const SUBASTAS: Subasta[] = [
     fechaIso: "2026-11-18",
     sedes: [],
     imagen: "/uploads/hero-image@3x.webp",
-    acciones: [
-      {
-        label: "Participar",
-        href: "https://subastas.subastemos.mx/Subasta-VW-18-de-Noviembre_as119998",
-        externo: true,
-      },
-    ],
-    estado: "proxima",
+    acciones: [],
+    estado: "completada",
   },
   {
     id: "subasta-vw-2026-11-12",
@@ -53,14 +64,8 @@ export const SUBASTAS: Subasta[] = [
     fechaIso: "2026-11-12",
     sedes: [],
     imagen: "/uploads/hero-image@3x.webp",
-    acciones: [
-      {
-        label: "Participar",
-        href: "https://subastas.subastemos.mx/Subasta-VW-12-noviembre_as119945",
-        externo: true,
-      },
-    ],
-    estado: "proxima",
+    acciones: [],
+    estado: "completada",
   },
   // Dos subastas privadas el mismo día, confirmadas por el cliente (9-nov-2026).
   {
@@ -82,14 +87,8 @@ export const SUBASTAS: Subasta[] = [
     hora: "12:30",
     sedes: [],
     imagen: "/uploads/hero-image@3x.webp",
-    acciones: [
-      {
-        label: "Participar",
-        href: "https://subastas.subastemos.mx/Subasta-Privada-VW-11-nov_as119944",
-        externo: true,
-      },
-    ],
-    estado: "proxima",
+    acciones: [],
+    estado: "completada",
   },
   {
     id: "subasta-vw-2026-11-04",
