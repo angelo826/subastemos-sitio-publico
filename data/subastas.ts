@@ -29,6 +29,23 @@ export interface Subasta {
 }
 
 export const SUBASTAS: Subasta[] = [
+  // Pedida por el cliente el 2-dic-2026 (viernes 4-dic). Sin hora confirmada.
+  {
+    id: "subasta-vw-2026-12-04",
+    titulo: "Subasta VW 4 diciembre",
+    fecha: "4 diciembre 2026",
+    fechaIso: "2026-12-04",
+    sedes: [],
+    imagen: "/uploads/hero-image@3x.webp",
+    acciones: [
+      {
+        label: "Participar",
+        href: "https://subastas.subastemos.mx/Subasta-VW-4-Diciembre_as120446",
+        externo: true,
+      },
+    ],
+    estado: "proxima",
+  },
   // Pedida por el cliente el 25-nov-2026. Sin hora confirmada.
   {
     id: "subasta-vw-2026-11-27",
@@ -37,14 +54,8 @@ export const SUBASTAS: Subasta[] = [
     fechaIso: "2026-11-27",
     sedes: [],
     imagen: "/uploads/hero-image@3x.webp",
-    acciones: [
-      {
-        label: "Participar",
-        href: "https://subastas.subastemos.mx/Subasta-VW-27-de-noviembre_as120266",
-        externo: true,
-      },
-    ],
-    estado: "proxima",
+    acciones: [],
+    estado: "completada",
   },
   // Pedidas por el cliente el 11-nov-2026.
   {
