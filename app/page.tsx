@@ -23,7 +23,8 @@ export const metadata = buildMetadata({
 });
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// Regenerado cada 300 s: muestra las próximas subastas del repositorio (portal con DATA_PROVIDER=api).
+export const revalidate = 300;
 
 /**
  * Inicio. Rediseño oct-2026 a partir del layout que envió el cliente: primero

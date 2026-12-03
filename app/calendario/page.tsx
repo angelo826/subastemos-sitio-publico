@@ -4,6 +4,7 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { grafo, webSite } from "@/lib/jsonld";
 import { construirMes, mesInicial } from "@/lib/calendario";
+import { subastasRepository } from "@/lib/repositories";
 
 const PATH = "/calendario";
 const TITULO = "Calendario";
@@ -19,13 +20,15 @@ export const metadata = buildMetadata({
 });
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// Regenerado cada 300 s: las subastas vienen del repositorio (portal con DATA_PROVIDER=api).
+export const revalidate = 300;
 
-export default function Calendario() {
+export default async function Calendario() {
+  const subastas = await subastasRepository.listar();
   // El clon abría por el mes en curso del volcado. Aquí se entra por el mes
   // de la próxima subasta, que sale de los datos y no del reloj del build.
-  const inicial = mesInicial();
-  const mes = construirMes(inicial.anio, inicial.mes);
+  const inicial = mesInicial(subastas);
+  const mes = construirMes(inicial.anio, inicial.mes, subastas);
 
   return (
     <>

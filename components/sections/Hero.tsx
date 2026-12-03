@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ArrowRight, CalendarDays } from "lucide-react";
 import { Foto } from "@/components/Foto";
 import { ENLACES_EXTERNOS } from "@/data/site";
-import { SUBASTAS_PROXIMAS } from "@/data/subastas";
+import { proximas as soloProximas } from "@/data/subastas";
+import { subastasRepository } from "@/lib/repositories";
 
 /**
  * Bloque principal del inicio.
@@ -12,9 +13,9 @@ import { SUBASTAS_PROXIMAS } from "@/data/subastas";
  *
  * La foto es de archivo hasta que el cliente entregue la definitiva.
  */
-export function Hero() {
+export async function Hero() {
   // Un acceso por cada próxima subasta, de la más cercana a la más lejana.
-  const proximas = SUBASTAS_PROXIMAS;
+  const proximas = soloProximas(await subastasRepository.listar());
 
   return (
     <section className="bg-grad-marca relative isolate overflow-hidden text-white">

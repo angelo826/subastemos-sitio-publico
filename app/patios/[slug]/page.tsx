@@ -11,7 +11,8 @@ import { patiosRepository } from "@/lib/repositories";
 import { PATIOS } from "@/data/patios";
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// Regenerado cada 300 s: muestra las próximas subastas del repositorio (portal con DATA_PROVIDER=api).
+export const revalidate = 300;
 
 /** Las rutas de patio son fijas y se conocen en el build. */
 export function generateStaticParams() {
