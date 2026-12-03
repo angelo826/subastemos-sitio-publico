@@ -96,9 +96,39 @@ gcloud secrets add-iam-policy-binding REVALIDATE_TOKEN --project=$PROJECT \
   --role="roles/secretmanager.secretAccessor"
 ```
 
-Hoy no hacen falta: el provider activo es el estático y sin
-`REVALIDATE_TOKEN` el endpoint de revalidación devuelve 503 en lugar de quedar
-abierto.
+Sin `REVALIDATE_TOKEN` el endpoint de revalidación devuelve 503 en lugar de
+quedar abierto.
+
+### Llave del portal (`BACKEND_API_KEY`)
+
+El sitio y el portal viven en el mismo proyecto, así que comparten **un solo
+secreto**, `sitio-publico-api-key`: el portal lo usa para validar y el sitio lo
+carga como `BACKEND_API_KEY` al arrancar (`instrumentation.ts` →
+`lib/secretos.ts`). Rotarlo es crear una versión nueva y reiniciar ambos
+servicios.
+
+```bash
+PROJECT=subastemosdev   # o subastas-dev para prod
+openssl rand -base64 48 | tr -d '\n' | \
+  gcloud secrets create sitio-publico-api-key --data-file=- --project=$PROJECT
+gcloud secrets add-iam-policy-binding sitio-publico-api-key --project=$PROJECT \
+  --member="serviceAccount:$PROJECT@appspot.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+### Activar el calendario desde el portal
+
+1. Portal desplegado con el script `2026-12-03-02-subastas-publicacion-sitio.sql`
+   aplicado (repo SubastemosV2).
+2. Secreto `sitio-publico-api-key` creado (arriba).
+3. En el `.yaml` del ambiente: `DATA_PROVIDER: "api"` y
+   `BACKEND_API_URL: "https://portal.subastemos.mx"` (test:
+   `https://testingapp.subastemos.mx`). Siempre `https`: el cliente rechaza otro
+   esquema salvo `localhost`.
+4. Desplegar. Si el build no alcanza al portal, construye con
+   `data/subastas.ts` y la primera regeneración (≤ 5 min) ya trae el portal.
+
+**Revertir:** `DATA_PROVIDER: "static"` y desplegar. El portal no necesita cambios.
 
 ## Desplegar
 

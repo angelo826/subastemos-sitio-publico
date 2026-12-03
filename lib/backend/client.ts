@@ -38,6 +38,14 @@ export async function backendFetch<T>(
     throw new ErrorBackend("BACKEND_API_URL no está configurada", undefined, ruta);
   }
 
+  // La llave viaja en cada petición: solo por HTTPS. Se admite http únicamente
+  // contra la propia máquina (pruebas locales con el portal en :3001).
+  const destino = new URL(base);
+  const esLocal = ["localhost", "127.0.0.1", "[::1]"].includes(destino.hostname);
+  if (destino.protocol !== "https:" && !esLocal) {
+    throw new ErrorBackend("BACKEND_API_URL debe usar https", undefined, ruta);
+  }
+
   const url = `${base.replace(/\/$/, "")}${ruta}`;
   const apiKey = process.env.BACKEND_API_KEY;
 
@@ -51,6 +59,9 @@ export async function backendFetch<T>(
       const res = await fetch(url, {
         ...init,
         signal: controlador.signal,
+        // La API del portal no redirige; una redirección sería una mala
+        // configuración o un desvío, y no debe seguirse con la llave puesta.
+        redirect: "error",
         headers: {
           Accept: "application/json",
           ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),

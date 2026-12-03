@@ -1,4 +1,4 @@
-import { SUBASTAS, type Subasta } from "@/data/subastas";
+import type { Subasta } from "@/data/subastas";
 
 /**
  * Utilidades del calendario de subastas.
@@ -78,8 +78,8 @@ export function mesesDelRango(): { anio: number; mes: number }[] {
  * rango si no hay ninguna. Sale de los datos y no del reloj, así que la página
  * sigue siendo determinista en el build.
  */
-export function mesInicial(): { anio: number; mes: number } {
-  const proxima = SUBASTAS.filter((s) => s.estado === "proxima")
+export function mesInicial(subastas: readonly Subasta[]): { anio: number; mes: number } {
+  const proxima = subastas.filter((s) => s.estado === "proxima")
     .map((s) => s.fechaIso)
     .sort()[0];
   if (proxima) {
@@ -93,8 +93,8 @@ export function rutaMes(anio: number, mes: number): string {
   return `/calendario/month/${anio}/${dosDigitos(mes)}`;
 }
 
-/** Construye la retícula de un mes con las subastas que caen en cada día. */
-export function construirMes(anio: number, mes: number): MesCalendario {
+/** Construye la retícula de un mes con las subastas (del repositorio) que caen en cada día. */
+export function construirMes(anio: number, mes: number, subastas: readonly Subasta[]): MesCalendario {
   const primero = new Date(Date.UTC(anio, mes - 1, 1));
   const diasEnMes = new Date(Date.UTC(anio, mes, 0)).getUTCDate();
 
@@ -120,7 +120,7 @@ export function construirMes(anio: number, mes: number): MesCalendario {
       dia,
       fuera: false,
       iso,
-      subastas: SUBASTAS.filter((s) => s.fechaIso === iso),
+      subastas: subastas.filter((s) => s.fechaIso === iso),
     });
   }
 

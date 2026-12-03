@@ -6,7 +6,6 @@ import Link from "next/link";
 import * as Accordion from "@radix-ui/react-accordion";
 import { ChevronDown, ExternalLink, X } from "lucide-react";
 import {
-  NAV_PRINCIPAL,
   esGrupo,
   type EnlaceNav,
   type GrupoNav,
@@ -14,6 +13,8 @@ import {
 import { ENLACES_EXTERNOS } from "@/data/site";
 
 interface Props {
+  /** Navegación principal; la arma el layout raíz con las próximas subastas. */
+  nav: (EnlaceNav | GrupoNav)[];
   abierto: boolean;
   onCerrar: () => void;
 }
@@ -23,7 +24,7 @@ interface Props {
  * izquierda. Desde el rediseño de oct-2026 usa la misma navegación que el
  * desktop (data/navigation.ts).
  */
-export function MobileMenu({ abierto, onCerrar }: Props) {
+export function MobileMenu({ nav, abierto, onCerrar }: Props) {
   // Bloquea el scroll del documento mientras el panel está abierto y permite
   // cerrarlo con Escape.
   useEffect(() => {
@@ -75,7 +76,7 @@ export function MobileMenu({ abierto, onCerrar }: Props) {
 
       <nav aria-label="Principal" className="flex-1 px-2 py-4">
         <Accordion.Root type="single" collapsible>
-          {NAV_PRINCIPAL.map((item) =>
+          {nav.map((item) =>
             esGrupo(item) ? (
               <GrupoColapsable key={item.label} grupo={item} onCerrar={onCerrar} />
             ) : (

@@ -7,8 +7,10 @@ desarrollarán endpoints públicos nuevos para este sitio.
 Desde este repositorio es un sistema de terceros: no controlamos sus formas de
 datos ni su ciclo de despliegue. Toda la arquitectura de esta capa parte de ahí.
 
-En esta fase **no hay integración**: el provider activo es el estático. Lo que
-existe son las costuras.
+**Estado (dic-2026):** el **calendario de subastas** ya tiene conector con el
+portal (`GET /api_public/sitio/subastas`, ver abajo). Se activa con
+`DATA_PROVIDER=api`; mientras tanto el provider activo sigue siendo el estático.
+Inventario, contacto y reservas siguen sin integración.
 
 ---
 
@@ -47,18 +49,20 @@ lib/
   repositories/index.ts        ← EL INTERRUPTOR
   providers/
     tipos.ts                   Contrato que cumple todo provider
-    static.provider.ts         Activo hoy: lee data/*.ts
-    api.provider.ts            Esqueleto: aquí va el fetch
+    static.provider.ts         Lee data/*.ts (activo con DATA_PROVIDER=static)
+    api.provider.ts            Calendario desde el portal; el resto delega en el estático
   backend/
     client.ts                  fetch con timeout, reintentos y errores
-    schemas.ts                 Zod: forma cruda del backend  ← VACÍO
-    mappers.ts                 DTO → lib/domain                ← VACÍO
+    schemas.ts                 Zod: forma cruda del backend (calendario)
+    mappers.ts                 DTO → lib/domain
+  secretos.ts                  Carga BACKEND_API_KEY y REVALIDATE_TOKEN de Secret Manager
+instrumentation.ts             Llama a secretos.ts al arrancar el servidor
 ```
 
-`schemas.ts` y `mappers.ts` están vacíos **a propósito**: los endpoints aún no
-existen, así que todavía no hay contrato que describir. Son el punto exacto
-donde aterriza ese contrato, y son lo que evita que el resto del código dependa
-de decisiones que no se han tomado.
+`schemas.ts` valida la respuesta como si el portal no fuera de confianza
+(longitudes, fechas exactas y links `https` solo a dominios permitidos): si el
+portal tuviera un error, el sitio no publicaría un `javascript:` ni un link
+ajeno. Un link no permitido descarta solo el botón, no la subasta.
 
 ---
 
@@ -92,12 +96,31 @@ saber cuántas páginas hay.
 **Lo que más ayuda:** que las imágenes vengan con ancho y alto. Sin ellos hay
 que reservar la caja a ojo y el CLS se resiente.
 
-### Calendario — `GET /subastas`
+### Calendario — `GET /api_public/sitio/subastas` ✅ implementado
 
-Título, fecha ISO, sedes, estado (próxima/completada), imagen y acciones. Es lo
-que hoy hay en `data/subastas.ts`.
+Endpoint del portal (repo SubastemosV2, `backend/apis/api.public.subastas.js`,
+requerimiento `REQUERIMIENTOS/2026-12_calendario-sitio-publico/`). Lo llama
+**solo el servidor** de este sitio, con `Authorization: Bearer $BACKEND_API_KEY`.
 
-Filtrable por rango de fechas, para no traer el histórico completo.
+Respuesta: `{ message: "ok", responsedata: [...] }`, máximo 100 subastas de los
+últimos 400 días, solo las marcadas «Publicar en el sitio» en el portal:
+
+| Campo | Ejemplo | Nota |
+|---|---|---|
+| `idsubasta` | `46` | |
+| `fecha` | `"2026-12-04"` | Día en CDMX |
+| `hora` | `"10:00"` o `null` | Hora CDMX, opcional |
+| `titulo` | `"Subasta VW 4 diciembre"` | ≤ 120 caracteres |
+| `url_participacion` | `"https://subastas.subastemos.mx/…"` o `null` | Solo mientras es próxima |
+| `tipo_subasta` | `"Virtual"` | |
+| `estado` | `"proxima"` \| `"completada"` | Calculado por fecha y estado |
+
+Las subastas anteriores a `FECHA_INICIO_PORTAL` (las de 2023) no existen en el
+portal y se siguen sirviendo desde `data/subastas.ts` como historial.
+
+**Degradación:** en el build, si el portal no responde, se usan los datos del
+repositorio; en producción se lanza el error y Next conserva la última página
+buena (nunca publica un calendario vacío).
 
 ### Contacto — `POST /contacto`
 
@@ -191,7 +214,7 @@ regeneran.
 | Inventario de vehículos | 60 s | Cambia durante el día |
 | Calendario de subastas | 300 s | Cambia por jornada |
 | Blog y artículos | 3600 s | Publicaciones esporádicas |
-| Páginas fijas y legales | `false` | Solo cambian con un deploy |
+| Páginas fijas y legales | 300 s | La cabecera (menú «Próximas subastas») sale del calendario; lo fija el layout raíz |
 
 ### Sobre el SEO
 

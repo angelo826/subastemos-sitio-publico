@@ -5,9 +5,12 @@ import { JsonLd } from "@/components/JsonLd";
 import { buildMetadata } from "@/lib/seo";
 import { grafo, webSite, breadcrumbs } from "@/lib/jsonld";
 import { construirMes, dentroDeRango, mesesDelRango, rutaMes } from "@/lib/calendario";
+import { subastasRepository } from "@/lib/repositories";
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// Regenerado cada 300 s: las subastas vienen del repositorio (portal con DATA_PROVIDER=api).
+// Las RUTAS siguen saliendo de un rango fijo (generateStaticParams), nunca del portal.
+export const revalidate = 300;
 
 /**
  * Los meses navegables son un rango fijo conocido en el build: la ruta no se
@@ -38,7 +41,7 @@ export async function generateMetadata({
   const p = parsear(year, month);
   if (!p) return {};
 
-  const mes = construirMes(p.anio, p.mes);
+  const mes = construirMes(p.anio, p.mes, []); // el título solo usa el nombre del mes
   return buildMetadata({
     titulo: `Calendario de subastas — ${mes.nombre}`,
     descripcion: `Subastas programadas en ${mes.nombre}. Consulta fechas, sedes y modalidades.`,
@@ -55,7 +58,7 @@ export default async function MesCalendarioPagina({
   const p = parsear(year, month);
   if (!p) notFound();
 
-  const mes = construirMes(p.anio, p.mes);
+  const mes = construirMes(p.anio, p.mes, await subastasRepository.listar());
   const path = rutaMes(p.anio, p.mes);
 
   return (

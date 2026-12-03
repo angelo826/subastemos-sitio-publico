@@ -7,7 +7,8 @@ import { postsRepository } from "@/lib/repositories";
 import { TOTAL_PAGINAS_BLOG } from "@/data/posts";
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// 300 s por el layout raíz: la cabecera muestra las próximas subastas del repositorio.
+export const revalidate = 300;
 
 /**
  * Páginas 2..N del listado. La 1 vive en /blog, para no tener dos URLs con el
