@@ -74,9 +74,9 @@ export function mesesDelRango(): { anio: number; mes: number }[] {
 }
 
 /**
- * Mes con el que abre /calendario: el de la próxima subasta, o el primero del
- * rango si no hay ninguna. Sale de los datos y no del reloj, así que la página
- * sigue siendo determinista en el build.
+ * Mes con el que abre /calendario: el de la próxima subasta; si no hay ninguna
+ * publicada, el de la más reciente (antes abría en el primer mes del rango, vacío);
+ * si no hay ninguna en el rango, el mes actual.
  */
 export function mesInicial(subastas: readonly Subasta[]): { anio: number; mes: number } {
   const proxima = subastas.filter((s) => s.estado === "proxima")
@@ -86,7 +86,24 @@ export function mesInicial(subastas: readonly Subasta[]): { anio: number; mes: n
     const [anio, mes] = proxima.split("-").map(Number);
     if (dentroDeRango(anio, mes)) return { anio, mes };
   }
-  return RANGO.desde;
+  const reciente = subastas
+    .map((s) => s.fechaIso)
+    .filter((iso) => {
+      const [anio, mes] = iso.split("-").map(Number);
+      return dentroDeRango(anio, mes);
+    })
+    .sort()
+    .at(-1);
+  if (reciente) {
+    const [anio, mes] = reciente.split("-").map(Number);
+    return { anio, mes };
+  }
+  // Sin subastas en el rango: el mes actual en CDMX (la página se regenera cada
+  // 300 s, así que usar el reloj no la deja desactualizada).
+  const [anio, mes] = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "America/Mexico_City", year: "numeric", month: "2-digit",
+  }).format(new Date()).split("-").map(Number);
+  return dentroDeRango(anio, mes) ? { anio, mes } : RANGO.desde;
 }
 
 export function rutaMes(anio: number, mes: number): string {

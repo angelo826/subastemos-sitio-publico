@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Clock, MapPin, MonitorSmartphone, UserPlus } from "lucide-react";
+import { ArrowRight, Clock, MapPin, MonitorSmartphone, UserPlus, CalendarClock } from "lucide-react";
 import { ENLACES_EXTERNOS } from "@/data/site";
 import { proximas } from "@/data/subastas";
 import { subastasRepository } from "@/lib/repositories";
@@ -85,6 +85,26 @@ export async function ProximasSubastas() {
             </article>
           );
         })}
+
+        {/* Sin subastas próximas publicadas (las publica el portal): se dice y se
+            ofrece el calendario, en lugar de dejar la fila solo con el registro. */}
+        {subastas.length === 0 && (
+          <article className="flex gap-5 rounded-3xl border border-lilac bg-white p-5 shadow-sm">
+            <span className="bg-grad-marca grid w-24 shrink-0 place-content-center rounded-2xl py-4 text-white">
+              <CalendarClock className="size-9" aria-hidden />
+            </span>
+            <div className="flex flex-1 flex-col">
+              <h3 className="text-title text-xl text-darkpurple">Pronto anunciaremos la próxima subasta</h3>
+              <p className="mt-1 text-sm text-darkpurple/75">
+                Mientras tanto, revisa en el calendario las subastas anteriores.
+              </p>
+              <Link href="/calendario" className="btn btn-dark btn-sm mt-auto self-start">
+                Ver calendario
+                <ArrowRight className="size-4" aria-hidden />
+              </Link>
+            </div>
+          </article>
+        )}
 
         {/* Cierra la fila con una invitación a registrarse, que es el paso
             previo para participar en cualquier subasta. */}
