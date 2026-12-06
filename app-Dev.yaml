@@ -22,20 +22,22 @@ handlers:
     secure: always
 
 env_variables:
-  # Sin dominio propio asignado todavía: se usa la URL que da App Engine por
-  # defecto para este servicio. Si se mapea un subdominio de test (al estilo
-  # testingapp.subastemos.mx del backend), actualiza este valor.
-  NEXT_PUBLIC_SITE_URL: "https://sitio-publico-dot-subastemosdev.uc.r.appspot.com"
+  # Dominio de pruebas (dic-2026), mapeado al servicio sitio-publico por el
+  # dispatch-dev.yaml del repo del portal. Al no ser www.subastemos.mx, el sitio
+  # pide a los buscadores no indexarlo (data/site.ts → ES_SITIO_OFICIAL).
+  # Respaldo sin dominio: https://sitio-publico-dot-subastemosdev.nn.r.appspot.com
+  NEXT_PUBLIC_SITE_URL: "https://testingweb.subastemos.mx"
 
   # Clave de Google Maps JS API, restringida por referrer al dominio de arriba.
   NEXT_PUBLIC_GOOGLE_MAPS_KEY: ""
 
   # Provider de datos: "static" (data/*.ts) o "api" (backend).
-  DATA_PROVIDER: "static"
+  # Pruebas: el calendario sale del portal de pruebas (testingapp).
+  DATA_PROVIDER: "api"
 
   # URL base de los endpoints públicos del backend de DEV/TEST (mismo
   # proyecto, servicio "default" del backend: testingapp.subastemos.mx).
-  BACKEND_API_URL: ""
+  BACKEND_API_URL: "https://testingapp.subastemos.mx"
 
 # BACKEND_API_KEY y REVALIDATE_TOKEN NO van aquí: se versiona en git.
 # Se inyectan desde Secret Manager del proyecto subastemosdev. Ver docs/DESPLIEGUE.md.

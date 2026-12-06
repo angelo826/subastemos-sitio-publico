@@ -13,3 +13,4 @@ CLAUDE.md
 AGENTS.md
 # Credenciales locales (direnv)
 .envrc
+.env.production

@@ -74,6 +74,25 @@ gcloud config configurations activate subastemos-dev   # o subastemos-prod
   `og:url`, `sitemap.xml`, `robots.txt` y el JSON-LD — **nunca hardcodees el
   dominio en el código**, siempre por esta variable.
 
+**`NEXT_PUBLIC_*` se fija en el build, no al arrancar.** Next las incrusta al
+construir, y ni el build local ni el que repite Cloud Build ven las variables
+del `.yaml`. Por eso los scripts de despliegue copian las `NEXT_PUBLIC_*` del yaml
+del ambiente a `.env.production` antes de construir (el archivo viaja con la
+subida y se borra al terminar; está en `.gitignore`). Además `next.config.ts` hace
+**fallar** el build de producción si `NEXT_PUBLIC_SITE_URL` falta o no es `https`.
+Hasta dic-2026 el sitio oficial salió con canonical, robots y sitemap en
+`http://localhost:8080` por este motivo. Para un build local de prueba:
+`NEXT_PUBLIC_SITE_URL=https://www.subastemos.mx npm run build`.
+
+**Solo `https://www.subastemos.mx` se indexa.** En cualquier otro ambiente
+(`testingweb.subastemos.mx`) `robots.txt` bloquea todo y cada página lleva
+`noindex, nofollow` (`data/site.ts` → `ES_SITIO_OFICIAL`).
+
+**Dominio de pruebas:** `testingweb.subastemos.mx` → servicio `sitio-publico` del
+proyecto `subastemosdev` (mapeo de dominio de App Engine + regla en
+`backend/dev/dispatch.yaml` del repo del portal + registros en el DNS de
+DigitalOcean).
+
 `entrypoint: npm start` ejecuta `next start`, que lee la variable `PORT` por su
 cuenta: por eso el script de inicio no fija el puerto a mano.
 

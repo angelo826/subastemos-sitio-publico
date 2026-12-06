@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { SITE, SITE_URL } from "@/data/site";
+import { ES_SITIO_OFICIAL, SITE, SITE_URL } from "@/data/site";
 
 export interface OpcionesSeo {
   /** Título de la página, sin el sufijo del sitio. */
@@ -89,7 +89,8 @@ export function buildMetadata({
     keywords,
     authors: [{ name: SITE.autor }],
     referrer: "no-referrer-when-downgrade",
-    robots: noIndex
+    // Fuera del sitio oficial (pruebas, local) nada se indexa.
+    robots: noIndex || !ES_SITIO_OFICIAL
       ? { index: false, follow: false }
       : { index: true, follow: true },
     alternates: { canonical: url },

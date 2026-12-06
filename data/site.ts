@@ -78,7 +78,24 @@ export const ENLACES_EXTERNOS = {
 /** URL de WhatsApp con el mensaje pre-cargado, tal como en el clon. */
 export const WHATSAPP_URL = `https://api.whatsapp.com/send?phone=${SITE.whatsapp.telefono}&text=${encodeURIComponent(SITE.whatsapp.mensaje)}`;
 
-/** Dominio canónico. Sin barra final. */
+/**
+ * Dominio canónico. Sin barra final.
+ *
+ * NEXT_PUBLIC_* se fija EN EL BUILD (Next lo incrusta), no al arrancar: las
+ * variables de app.yaml no existen en ese momento. Los scripts de despliegue
+ * escriben `.env.production` con la URL del ambiente, y next.config.ts hace fallar
+ * el build de producción si falta. (Hasta dic-2026 el sitio oficial salió con
+ * canonical, robots y sitemap apuntando a http://localhost:8080 por esto.)
+ */
 export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:8080"
 ).replace(/\/$/, "");
+
+/** Dominio oficial: el único que se deja indexar en buscadores. */
+export const URL_OFICIAL = "https://www.subastemos.mx";
+
+/**
+ * true solo en www.subastemos.mx. Cualquier otro ambiente (pruebas, local) pide a
+ * los buscadores no indexar, para no competir con el sitio oficial.
+ */
+export const ES_SITIO_OFICIAL = SITE_URL === URL_OFICIAL;
