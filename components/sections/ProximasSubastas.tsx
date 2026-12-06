@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, Clock, MapPin, MonitorSmartphone, UserPlus } from "lucide-react";
 import { ENLACES_EXTERNOS } from "@/data/site";
-import { SUBASTAS_PROXIMAS } from "@/data/subastas";
+import { proximas } from "@/data/subastas";
+import { subastasRepository } from "@/lib/repositories";
 import { MESES } from "@/lib/calendario";
 
 /**
@@ -13,8 +14,8 @@ import { MESES } from "@/lib/calendario";
  * muestran las fechas, y cada una lleva a la plataforma, que es donde se
  * participa.
  */
-export function ProximasSubastas() {
-  const subastas = SUBASTAS_PROXIMAS;
+export async function ProximasSubastas() {
+  const subastas = proximas(await subastasRepository.listar());
 
   return (
     <section className="container-bs py-14">

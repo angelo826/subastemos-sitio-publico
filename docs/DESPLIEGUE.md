@@ -74,6 +74,25 @@ gcloud config configurations activate subastemos-dev   # o subastemos-prod
   `og:url`, `sitemap.xml`, `robots.txt` y el JSON-LD — **nunca hardcodees el
   dominio en el código**, siempre por esta variable.
 
+**`NEXT_PUBLIC_*` se fija en el build, no al arrancar.** Next las incrusta al
+construir, y ni el build local ni el que repite Cloud Build ven las variables
+del `.yaml`. Por eso los scripts de despliegue copian las `NEXT_PUBLIC_*` del yaml
+del ambiente a `.env.production` antes de construir (el archivo viaja con la
+subida y se borra al terminar; está en `.gitignore`). Además `next.config.ts` hace
+**fallar** el build de producción si `NEXT_PUBLIC_SITE_URL` falta o no es `https`.
+Hasta dic-2026 el sitio oficial salió con canonical, robots y sitemap en
+`http://localhost:8080` por este motivo. Para un build local de prueba:
+`NEXT_PUBLIC_SITE_URL=https://www.subastemos.mx npm run build`.
+
+**Solo `https://www.subastemos.mx` se indexa.** En cualquier otro ambiente
+(`testingweb.subastemos.mx`) `robots.txt` bloquea todo y cada página lleva
+`noindex, nofollow` (`data/site.ts` → `ES_SITIO_OFICIAL`).
+
+**Dominio de pruebas:** `testingweb.subastemos.mx` → servicio `sitio-publico` del
+proyecto `subastemosdev` (mapeo de dominio de App Engine + regla en
+`backend/dev/dispatch.yaml` del repo del portal + registros en el DNS de
+DigitalOcean).
+
 `entrypoint: npm start` ejecuta `next start`, que lee la variable `PORT` por su
 cuenta: por eso el script de inicio no fija el puerto a mano.
 
@@ -96,9 +115,39 @@ gcloud secrets add-iam-policy-binding REVALIDATE_TOKEN --project=$PROJECT \
   --role="roles/secretmanager.secretAccessor"
 ```
 
-Hoy no hacen falta: el provider activo es el estático y sin
-`REVALIDATE_TOKEN` el endpoint de revalidación devuelve 503 en lugar de quedar
-abierto.
+Sin `REVALIDATE_TOKEN` el endpoint de revalidación devuelve 503 en lugar de
+quedar abierto.
+
+### Llave del portal (`BACKEND_API_KEY`)
+
+El sitio y el portal viven en el mismo proyecto, así que comparten **un solo
+secreto**, `sitio-publico-api-key`: el portal lo usa para validar y el sitio lo
+carga como `BACKEND_API_KEY` al arrancar (`instrumentation.ts` →
+`lib/secretos.ts`). Rotarlo es crear una versión nueva y reiniciar ambos
+servicios.
+
+```bash
+PROJECT=subastemosdev   # o subastas-dev para prod
+openssl rand -base64 48 | tr -d '\n' | \
+  gcloud secrets create sitio-publico-api-key --data-file=- --project=$PROJECT
+gcloud secrets add-iam-policy-binding sitio-publico-api-key --project=$PROJECT \
+  --member="serviceAccount:$PROJECT@appspot.gserviceaccount.com" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+### Activar el calendario desde el portal
+
+1. Portal desplegado con el script `2026-12-03-02-subastas-publicacion-sitio.sql`
+   aplicado (repo SubastemosV2).
+2. Secreto `sitio-publico-api-key` creado (arriba).
+3. En el `.yaml` del ambiente: `DATA_PROVIDER: "api"` y
+   `BACKEND_API_URL: "https://portal.subastemos.mx"` (test:
+   `https://testingapp.subastemos.mx`). Siempre `https`: el cliente rechaza otro
+   esquema salvo `localhost`.
+4. Desplegar. Si el build no alcanza al portal, construye con
+   `data/subastas.ts` y la primera regeneración (≤ 5 min) ya trae el portal.
+
+**Revertir:** `DATA_PROVIDER: "static"` y desplegar. El portal no necesita cambios.
 
 ## Desplegar
 

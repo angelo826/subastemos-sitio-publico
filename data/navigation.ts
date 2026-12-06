@@ -1,5 +1,5 @@
 import { ENLACES_EXTERNOS } from "./site";
-import { SUBASTAS_PROXIMAS } from "./subastas";
+import type { Subasta } from "./subastas";
 import { PATIOS } from "./patios";
 
 /**
@@ -34,9 +34,12 @@ function fechaCorta(iso: string): string {
  * Desplegable «Próximas subastas»: una entrada por fecha, que lleva a la
  * plataforma donde se participa (pedido del cliente, oct-2026). El calendario
  * va aparte, en su propio enlace, porque puede reunir otros tipos de subasta.
+ *
+ * Recibe las próximas subastas (ya ordenadas) porque vienen del repositorio: con
+ * DATA_PROVIDER=api las publica el portal. Las calcula el layout raíz.
  */
-const PROXIMAS: EnlaceNav[] = [
-  ...[...SUBASTAS_PROXIMAS]
+const enlacesProximas = (lista: readonly Subasta[]): EnlaceNav[] => [
+  ...lista
     .map((s) => ({
       label: s.hora ? `${fechaCorta(s.fechaIso)} · ${s.hora} h` : fechaCorta(s.fechaIso),
       detalle: s.sedes.length > 0 ? `${s.titulo} · ${s.sedes.join(" y ")}` : s.titulo,
@@ -53,7 +56,7 @@ const PROXIMAS: EnlaceNav[] = [
  * no el blog o el calendario, así que desaparece la barra superior del tema
  * original y el blog y las FAQ pasan al grupo «Nosotros».
  */
-export const NAV_PRINCIPAL: (EnlaceNav | GrupoNav)[] = [
+export const navPrincipal = (proximas: readonly Subasta[]): (EnlaceNav | GrupoNav)[] => [
   {
     label: "Comprar",
     items: [
@@ -65,7 +68,7 @@ export const NAV_PRINCIPAL: (EnlaceNav | GrupoNav)[] = [
   },
   { label: "Vender", href: "/como-vender" },
   { label: "Marcas", href: "/#marcas" },
-  { label: "Próximas subastas", items: PROXIMAS },
+  { label: "Próximas subastas", items: enlacesProximas(proximas) },
   { label: "Calendario", href: "/calendario" },
   {
     label: "Patios",

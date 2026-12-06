@@ -43,6 +43,18 @@ echo
 read -rp "Desea continuar con el deploy a $LABEL? (S/N): " CONTINUE
 [[ "$CONTINUE" =~ ^[sS]$ ]] || { echo "Deploy cancelado."; exit 1; }
 
+# NEXT_PUBLIC_* se incrusta en el BUILD (local y el que repite Cloud Build), donde
+# las variables de app.yaml no existen. Se copian del yaml del ambiente a
+# .env.production (Next lo lee al construir; .gcloudignore no lo excluye, así que
+# también llega a Cloud Build) y se borra al terminar. Sin esto el sitio salía con
+# canonical/robots/sitemap en http://localhost:8080 (next.config.ts ahora lo impide).
+grep -E '^[[:space:]]*NEXT_PUBLIC_[A-Z0-9_]+:' "$YAML" \
+  | sed -E 's/^[[:space:]]*(NEXT_PUBLIC_[A-Z0-9_]+):[[:space:]]*"?([^"]*)"?[[:space:]]*$/\1=\2/' > .env.production
+trap 'rm -f .env.production' EXIT
+grep -q '^NEXT_PUBLIC_SITE_URL=https://' .env.production \
+  || fail "NEXT_PUBLIC_SITE_URL no está en $YAML o no es https."
+echo "Variables públicas del build ($YAML):"; sed 's/^/  /' .env.production
+
 echo; echo "Verificando tipos (tsc --noEmit)..."
 npm run typecheck || fail "El proyecto tiene errores de tipos. Deploy cancelado."
 
@@ -72,7 +84,7 @@ gcloud app deploy "$YAML" -v "$VERSION" "${PROMOTE_FLAG[@]+"${PROMOTE_FLAG[@]}"}
 echo
 if [[ ${#PROMOTE_FLAG[@]} -gt 0 ]]; then
   echo "Desplegado SIN promover trafico. Revisa la version en:"
-  echo "  https://$VERSION-dot-sitio-publico-dot-$PROJECT.uc.r.appspot.com"
+  echo "  $(gcloud app versions describe "$VERSION" --service=sitio-publico --project="$PROJECT" --account="$ACCOUNT" --format='value(versionUrl)')"
   echo
   echo "Cuando este validado, promuevelo con:"
   echo "  gcloud app services set-traffic sitio-publico --splits=$VERSION=1 --project=$PROJECT --account=$ACCOUNT"

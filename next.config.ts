@@ -1,4 +1,32 @@
 import type { NextConfig } from "next";
+import { PHASE_PRODUCTION_BUILD } from "next/constants";
+
+/**
+ * Candado del build de producción: NEXT_PUBLIC_SITE_URL se incrusta al construir
+ * y alimenta canonical, og:url, robots.txt, sitemap.xml y JSON-LD. Sin él, el
+ * sitio sale apuntando a localhost (pasó en el sitio oficial hasta dic-2026).
+ * Los scripts de despliegue la escriben en `.env.production` (docs/DESPLIEGUE.md).
+ */
+function exigirUrlDelSitio() {
+  const url = process.env.NEXT_PUBLIC_SITE_URL ?? "";
+  let valida = false;
+  try {
+    const u = new URL(url);
+    valida = u.protocol === "https:" || ["localhost", "127.0.0.1"].includes(u.hostname);
+    if (u.hostname === "localhost" || u.hostname === "127.0.0.1") {
+      // Solo se admite localhost si se pide explícitamente (pruebas locales del build).
+      valida = process.env.PERMITIR_URL_LOCAL === "si";
+    }
+  } catch {
+    valida = false;
+  }
+  if (!valida) {
+    throw new Error(
+      `NEXT_PUBLIC_SITE_URL inválida para un build de producción: "${url}". ` +
+        "Usa los scripts de despliegue (escriben .env.production) o defínela con https://…",
+    );
+  }
+}
 
 /**
  * Rutas del clon estático que terminaban en .html, mapeadas a su URL limpia.
@@ -94,4 +122,7 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase === PHASE_PRODUCTION_BUILD) exigirUrlDelSitio();
+  return nextConfig;
+}

@@ -15,7 +15,8 @@ export const metadata = buildMetadata({
 });
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// 300 s por el layout raíz: la cabecera muestra las próximas subastas del repositorio.
+export const revalidate = 300;
 
 export default function PoliticaDePrivacidad() {
   return (

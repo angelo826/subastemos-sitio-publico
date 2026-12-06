@@ -150,9 +150,24 @@ export const SUBASTAS: Subasta[] = [
   },
 ];
 
+/**
+ * Con DATA_PROVIDER=api, las subastas desde esta fecha vienen del portal; las
+ * anteriores (2023) no existen allá y se siguen sirviendo desde este archivo como
+ * historial. Ver lib/providers/api.provider.ts.
+ */
+export const FECHA_INICIO_PORTAL = "2026-10-01";
+
 export const SUBASTAS_COMPLETADAS = SUBASTAS.filter((s) => s.estado === "completada");
-/** Próximas, de la más cercana a la más lejana (fecha y luego hora). */
-export const SUBASTAS_PROXIMAS = SUBASTAS.filter((s) => s.estado === "proxima").sort(
-  (a, b) =>
-    a.fechaIso.localeCompare(b.fechaIso) || (a.hora ?? "").localeCompare(b.hora ?? ""),
-);
+
+/**
+ * Próximas, de la más cercana a la más lejana (fecha y luego hora). Recibe la lista
+ * porque puede venir del repositorio (portal) y no solo de este archivo.
+ */
+export function proximas(lista: readonly Subasta[]): Subasta[] {
+  return lista
+    .filter((s) => s.estado === "proxima")
+    .sort(
+      (a, b) =>
+        a.fechaIso.localeCompare(b.fechaIso) || (a.hora ?? "").localeCompare(b.hora ?? ""),
+    );
+}

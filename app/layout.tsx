@@ -6,6 +6,9 @@ import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 import { JsonLd } from "@/components/JsonLd";
 import { grafo, localBusiness } from "@/lib/jsonld";
 import { SITE, SITE_URL } from "@/data/site";
+import { navPrincipal } from "@/data/navigation";
+import { proximas } from "@/data/subastas";
+import { subastasRepository } from "@/lib/repositories";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -22,6 +25,14 @@ export const metadata: Metadata = {
 };
 
 /**
+ * El menú «Próximas subastas» de la cabecera sale del repositorio (con
+ * DATA_PROVIDER=api, del portal), así que todas las páginas se regeneran cada
+ * 300 s. Siguen siendo estáticas: HTML en caché, regenerado en segundo plano.
+ * Debe coincidir con REVALIDATE_SUBASTAS (lib/providers/api.provider.ts).
+ */
+export const revalidate = 300;
+
+/**
  * Layout raíz.
  *
  * El header y el footer viven aquí porque en el clon estático eran idénticos
@@ -31,13 +42,15 @@ export const metadata: Metadata = {
  * original usaba `margin-top: 186px` fijo, que en móvil dejaba un hueco
  * desproporcionado respecto a la altura real del header; aquí es responsive.
  */
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const nav = navPrincipal(proximas(await subastasRepository.listar()));
+
   return (
     <html lang={SITE.lang} className={fontVariables}>
       <body>
-        <SiteHeader />
+        <SiteHeader nav={nav} />
 
         <main className="mt-(--spacing-header-sm) md:mt-(--spacing-header)">
           {children}

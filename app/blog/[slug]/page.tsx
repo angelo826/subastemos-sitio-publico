@@ -11,7 +11,8 @@ import { postsRepository } from "@/lib/repositories";
 import { POSTS } from "@/data/posts";
 
 export const dynamic = "force-static";
-export const revalidate = false;
+// 300 s por el layout raíz: la cabecera muestra las próximas subastas del repositorio.
+export const revalidate = 300;
 
 export function generateStaticParams() {
   return POSTS.map((p) => ({ slug: p.slug }));

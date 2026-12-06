@@ -24,6 +24,19 @@ if /i "%CONTINUE%" neq "S" (
 )
 
 echo.
+echo Escribiendo variables publicas del build desde app.yaml en .env.production...
+rem NEXT_PUBLIC_* se incrusta en el build (local y Cloud Build), donde las variables
+rem de app.yaml no existen. Sin esto el sitio salia con canonical/robots/sitemap en localhost.
+powershell -NoProfile -Command "(Select-String -Path 'app.yaml' -Pattern '^\s*(NEXT_PUBLIC_[A-Z0-9_]+):\s*\"?([^\"]*)\"?\s*$').Matches | ForEach-Object { $_.Groups[1].Value + '=' + $_.Groups[2].Value } | Set-Content -Encoding ascii .env.production"
+findstr /b /c:"NEXT_PUBLIC_SITE_URL=https://" .env.production >nul
+if errorlevel 1 (
+    echo ERROR: NEXT_PUBLIC_SITE_URL no esta en app.yaml o no es https.
+    del .env.production 2>nul
+    pause
+    exit /b 1
+)
+type .env.production
+
 echo Verificando tipos (tsc --noEmit)...
 call npm run typecheck
 if errorlevel 1 (
@@ -66,6 +79,13 @@ if /i "%NO_PROMOTE%"=="S" set PROMOTE_FLAG=--no-promote
 echo.
 echo Desplegando version: %VERSION%
 call gcloud app deploy app.yaml -v %VERSION% %PROMOTE_FLAG%
+set DEPLOY_ERROR=%errorlevel%
+del .env.production 2>nul
+if not "%DEPLOY_ERROR%"=="0" (
+    echo ERROR: El deploy fallo.
+    pause
+    exit /b 1
+)
 
 if errorlevel 1 (
     echo ERROR: El deploy fallo.
@@ -76,7 +96,7 @@ if errorlevel 1 (
 echo.
 if defined PROMOTE_FLAG (
     echo Desplegado SIN promover trafico. Revisa la version en:
-    echo   https://%VERSION%-dot-sitio-publico-dot-subastas-dev.uc.r.appspot.com
+    echo   https://%VERSION%-dot-sitio-publico-dot-subastas-dev.ue.r.appspot.com
     echo.
     echo Cuando este validado, promuevelo con:
     echo   gcloud app services set-traffic sitio-publico --splits=%VERSION%=1 --project=subastas-dev

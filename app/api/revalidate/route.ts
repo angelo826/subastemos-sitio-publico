@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
+import { createHash, timingSafeEqual } from "node:crypto";
 
 /**
  * Revalidación bajo demanda de una ruta concreta.
@@ -20,8 +21,11 @@ export async function POST(request: Request) {
     );
   }
 
-  const recibido = request.headers.get("authorization")?.replace(/^Bearer /, "");
-  if (recibido !== esperado) {
+  // Comparación en tiempo constante sobre hashes de igual longitud: `!==` corta en
+  // el primer carácter distinto y permite adivinar el token midiendo tiempos.
+  const recibido = request.headers.get("authorization")?.replace(/^Bearer /, "") ?? "";
+  const hash = (t: string) => createHash("sha256").update(t, "utf8").digest();
+  if (!timingSafeEqual(hash(recibido), hash(esperado))) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
 

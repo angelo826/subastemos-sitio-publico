@@ -6,7 +6,6 @@ import Link from "next/link";
 import * as DropdownMenu from "@radix-ui/react-dropdown-menu";
 import { ChevronDown, ExternalLink, Menu } from "lucide-react";
 import {
-  NAV_PRINCIPAL,
   esGrupo,
   type EnlaceNav,
   type GrupoNav,
@@ -23,7 +22,7 @@ import { MobileMenu } from "./MobileMenu";
  *
  * La navegación completa aparece desde xl (1200px); por debajo, el menú móvil.
  */
-export function SiteHeader() {
+export function SiteHeader({ nav }: { nav: (EnlaceNav | GrupoNav)[] }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
 
   return (
@@ -45,7 +44,7 @@ export function SiteHeader() {
             aria-label="Principal"
             className="ms-auto hidden items-center gap-0.5 xl:flex"
           >
-            {NAV_PRINCIPAL.map((item) =>
+            {nav.map((item) =>
               esGrupo(item) ? (
                 <Desplegable key={item.label} grupo={item} />
               ) : (
@@ -91,7 +90,7 @@ export function SiteHeader() {
         </div>
       </header>
 
-      <MobileMenu abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
+      <MobileMenu nav={nav} abierto={menuAbierto} onCerrar={() => setMenuAbierto(false)} />
     </>
   );
 }
