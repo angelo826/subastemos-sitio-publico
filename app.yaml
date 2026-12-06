@@ -35,11 +35,12 @@ env_variables:
   NEXT_PUBLIC_GOOGLE_MAPS_KEY: ""
 
   # Provider de datos: "static" (data/*.ts) o "api" (backend).
-  DATA_PROVIDER: "static"
+  # Prod: el calendario sale del portal (sección «Sitio web» de cada subasta).
+  DATA_PROVIDER: "api"
 
   # URL base de los endpoints públicos del backend. Variable de servidor:
   # sin prefijo NEXT_PUBLIC_, nunca llega al navegador.
-  BACKEND_API_URL: ""
+  BACKEND_API_URL: "https://portal.subastemos.mx"
 
 # BACKEND_API_KEY y REVALIDATE_TOKEN NO van aquí: app.yaml se versiona en git.
 # Se inyectan desde Secret Manager. Ver docs/DESPLIEGUE.md.
